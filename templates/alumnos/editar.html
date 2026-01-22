@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Editar Alumno - Sistema Experto UPQ{% endblock %}
+
+{% block content %}
+<div class="form-page">
+    <div class="form-card">
+        <h1 class="form-title">✏️ Editar Alumno</h1>
+        
+        <form method="POST" class="form">
+            <div class="form-group">
+                <label for="nombre">Nombre Completo</label>
+                <input type="text" id="nombre" name="nombre" required
+                       value="{{ alumno.nombre }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="matricula">Matrícula</label>
+                <input type="text" id="matricula" name="matricula" required
+                       value="{{ alumno.matricula }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="carrera">Carrera</label>
+                <select id="carrera" name="carrera" required>
+                    <option value="Ingeniería en Software" {% if alumno.carrera == 'Ingeniería en Software' %}selected{% endif %}>Ingeniería en Software</option>
+                    <option value="Ingeniería en Datos" {% if alumno.carrera == 'Ingeniería en Datos' %}selected{% endif %}>Ingeniería en Datos</option>
+                    <option value="Ingeniería en Redes" {% if alumno.carrera == 'Ingeniería en Redes' %}selected{% endif %}>Ingeniería en Redes</option>
+                    <option value="Ingeniería Industrial" {% if alumno.carrera == 'Ingeniería Industrial' %}selected{% endif %}>Ingeniería Industrial</option>
+                    <option value="Ingeniería Mecatrónica" {% if alumno.carrera == 'Ingeniería Mecatrónica' %}selected{% endif %}>Ingeniería Mecatrónica</option>
+                    <option value="Ingeniería Automotriz" {% if alumno.carrera == 'Ingeniería Automotriz' %}selected{% endif %}>Ingeniería Automotriz</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="cuatrimestre">Cuatrimestre</label>
+                <select id="cuatrimestre" name="cuatrimestre" required>
+                    {% for i in range(1, 12) %}
+                    <option value="{{ i }}" {% if alumno.cuatrimestre == i %}selected{% endif %}>
+                        {{ i }}° Cuatrimestre
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-actions">
+                <a href="{{ url_for('ver_alumno', id_alumno=alumno.id) }}" class="btn btn-secondary">
+                    Cancelar
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    💾 Actualizar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

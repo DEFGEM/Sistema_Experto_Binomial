@@ -1,0 +1,52 @@
+{
+  "alumnos": {
+    "1": {
+      "id": "1",
+      "nombre": "ari",
+      "matricula": "321",
+      "carrera": "Ingeniería en Software",
+      "cuatrimestre": 8,
+      "materias": {
+        "3": {
+          "id": "3",
+          "nombre": "sistemas",
+          "calificaciones": {
+            "parcial1": null,
+            "parcial2": null,
+            "parcial3": null
+          },
+          "promedio": 0,
+          "estado": "PENDIENTE"
+        },
+        "4": {
+          "id": "4",
+          "nombre": "teccnologias",
+          "calificaciones": {
+            "parcial1": 10.0,
+            "parcial2": 9.0,
+            "parcial3": 6.0
+          },
+          "promedio": 8.33,
+          "estado": "APROBADA"
+        }
+      },
+      "fecha_registro": "2026-01-21T18:18:32.051713",
+      "activo": true
+    },
+    "2": {
+      "id": "2",
+      "nombre": "memo",
+      "matricula": "322",
+      "carrera": "Ingeniería en Software",
+      "cuatrimestre": 8,
+      "materias": {},
+      "fecha_registro": "2026-01-21T18:19:43.056242",
+      "activo": true
+    }
+  },
+  "admin": {
+    "username": "admin",
+    "password": "admin123"
+  },
+  "contador_id": 4
+}

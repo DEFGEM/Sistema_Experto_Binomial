@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ alumno.nombre }} - Sistema Experto UPQ{% endblock %}
+
+{% block content %}
+<div class="alumno-detalle">
+    <!-- Información del alumno -->
+    <div class="info-card">
+        <div class="info-header">
+            <div class="avatar-large">{{ alumno.nombre[0] }}</div>
+            <div class="info-main">
+                <h1>{{ alumno.nombre }}</h1>
+                <p class="matricula">Matrícula: {{ alumno.matricula }}</p>
+                <p>{{ alumno.carrera }} - {{ alumno.cuatrimestre }}° Cuatrimestre</p>
+            </div>
+            <div class="info-actions">
+                <a href="{{ url_for('editar_alumno', id_alumno=alumno.id) }}" class="btn btn-secondary">
+                    ✏️ Editar
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel de probabilidad -->
+    {% if analisis %}
+    <div class="probabilidad-panel panel-{{ analisis.color }}">
+        <div class="prob-header">
+            <h2>📊 Análisis de Probabilidad Binomial</h2>
+        </div>
+        
+        <div class="prob-grid">
+            <div class="prob-main">
+                <div class="prob-circle {{ analisis.color }}">
+                    <div class="prob-value">{{ analisis.porcentaje_aprobar }}%</div>
+                    <div class="prob-label">Probabilidad de Aprobar</div>
+                </div>
+            </div>
+            
+            <div class="prob-details">
+                <div class="detail-item">
+                    <span class="detail-label">Total Materias (n):</span>
+                    <span class="detail-value">{{ analisis.total_materias }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Aprobadas (k):</span>
+                    <span class="detail-value text-success">{{ analisis.materias_aprobadas }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Reprobadas:</span>
+                    <span class="detail-value text-danger">{{ analisis.materias_reprobadas }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Mínimo Requerido:</span>
+                    <span class="detail-value">{{ analisis.minimo_requerido }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Probabilidad Éxito (p):</span>
+                    <span class="detail-value">{{ analisis.probabilidad_exito_individual }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Probabilidad Fracaso (q):</span>
+                    <span class="detail-value">{{ (1 - analisis.probabilidad_exito_individual)|round(4) }}</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="prob-status">
+            <span class="status-badge badge-{{ analisis.color }}">
+                {{ analisis.nivel_riesgo }}
+            </span>
+            <p class="status-message">{{ analisis.mensaje }}</p>
+        </div>
+
+        <!-- Recomendaciones -->
+        <div class="recomendaciones">
+            <h3>💡 Recomendaciones</h3>
+            <ul>
+                {% for rec in analisis.recomendaciones %}
+                <li>{{ rec }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- Desglose de probabilidades -->
+        <div class="prob-desglose">
+            <h3>📈 Desglose de Probabilidades P(X=k)</h3>
+            <div class="desglose-bars">
+                {% for k, prob in analisis.probabilidades_desglose.items() %}
+                <div class="bar-item">
+                    <span class="bar-label">k={{ k }}</span>
+                    <div class="bar-container">
+                        <div class="bar-fill {% if k >= analisis.minimo_requerido %}bg-verde{% else %}bg-rojo{% endif %}" 
+                             style="width: {{ prob }}%"></div>
+                    </div>
+                    <span class="bar-value">{{ prob }}%</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Gestión de materias -->
+    <div class="materias-section">
+        <div class="section-header">
+            <h2>📚 Materias del Cuatrimestre</h2>
+        </div>
+        
+        <!-- Formulario para agregar materia -->
+        <form action="{{ url_for('agregar_materia', id_alumno=alumno.id) }}" method="POST" class="add-materia-form">
+            <input type="text" name="nombre_materia" placeholder="Nombre de la materia" required>
+            <button type="submit" class="btn btn-primary">➕ Agregar</button>
+        </form>
+
+        <!-- Lista de materias -->
+        {% if alumno.materias %}
+        <div class="materias-grid">
+            {% for id_materia, materia in alumno.materias.items() %}
+            <div class="materia-card {{ 'aprobada' if materia.estado == 'APROBADA' else 'reprobada' if materia.estado == 'REPROBADA' else 'pendiente' }}">
+                <div class="materia-header">
+                    <h3>{{ materia.nombre }}</h3>
+                    <span class="materia-estado {{ materia.estado|lower }}">{{ materia.estado }}</span>
+                    <form action="{{ url_for('eliminar_materia', id_alumno=alumno.id, id_materia=id_materia) }}" 
+                          method="POST" style="display: inline;"
+                          onsubmit="return confirm('¿Eliminar esta materia?')">
+                        <button type="submit" class="btn-icon btn-danger">🗑️</button>
+                    </form>
+                </div>
+                
+                <div class="materia-promedio">
+                    <span class="promedio-label">Promedio:</span>
+                    <span class="promedio-value {{ 'text-success' if materia.promedio >= 7 else 'text-danger' }}">
+                        {{ materia.promedio }}
+                    </span>
+                </div>
+                
+                <div class="calificaciones-grid">
+                    {% for parcial in ['parcial1', 'parcial2', 'parcial3'] %}
+                    <div class="parcial-item">
+                        <label>{{ parcial|replace('parcial', 'Parcial ') }}</label>
+                        <form action="{{ url_for('actualizar_calificacion', id_alumno=alumno.id, id_materia=id_materia) }}" 
+                              method="POST" class="calif-form">
+                            <input type="hidden" name="parcial" value="{{ parcial }}">
+                            <input type="number" name="calificacion" 
+                                   value="{{ materia.calificaciones[parcial] if materia.calificaciones[parcial] is not none else '' }}"
+                                   min="0" max="10" step="0.1" 
+                                   placeholder="--"
+                                   class="calif-input {{ 'aprobado' if materia.calificaciones[parcial] is not none and materia.calificaciones[parcial] >= 7 else 'reprobado' if materia.calificaciones[parcial] is not none else '' }}">
+                            <button type="submit" class="btn-icon">💾</button>
+                        </form>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-materias">
+            <p>No hay materias registradas. Agrega la primera materia arriba.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

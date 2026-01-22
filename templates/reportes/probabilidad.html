@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Reporte de Probabilidades - Sistema Experto UPQ{% endblock %}
+
+{% block content %}
+<div class="reportes-page">
+    <h1 class="page-title">📈 Reporte de Probabilidades</h1>
+    <p class="page-subtitle">Ordenado por nivel de riesgo (crítico primero)</p>
+
+    {% if reportes %}
+    <div class="reportes-grid">
+        {% for item in reportes %}
+        <div class="reporte-card border-{{ item.analisis.color }}">
+            <div class="reporte-header">
+                <div class="alumno-info">
+                    <h3>{{ item.alumno.nombre }}</h3>
+                    <p>{{ item.alumno.matricula }} - {{ item.alumno.carrera }}</p>
+                </div>
+                <div class="riesgo-badge badge-{{ item.analisis.color }}">
+                    {{ item.analisis.nivel_riesgo }}
+                </div>
+            </div>
+            
+            <div class="reporte-body">
+                <div class="prob-display">
+                    <div class="prob-circle-sm {{ item.analisis.color }}">
+                        {{ item.analisis.porcentaje_aprobar }}%
+                    </div>
+                    <p>Probabilidad de aprobar</p>
+                </div>
+                
+                <div class="stats-mini">
+                    <div class="stat-mini">
+                        <span class="stat-value">{{ item.analisis.total_materias }}</span>
+                        <span class="stat-label">Materias</span>
+                    </div>
+                    <div class="stat-mini">
+                        <span class="stat-value text-success">{{ item.analisis.materias_aprobadas }}</span>
+                        <span class="stat-label">Aprobadas</span>
+                    </div>
+                    <div class="stat-mini">
+                        <span class="stat-value text-danger">{{ item.analisis.materias_reprobadas }}</span>
+                        <span class="stat-label">Reprobadas</span>
+                    </div>
+                </div>
+                
+                <p class="mensaje">{{ item.analisis.mensaje }}</p>
+            </div>
+            
+            <div class="reporte-footer">
+                <a href="{{ url_for('ver_alumno', id_alumno=item.alumno.id) }}" class="btn btn-sm btn-primary">
+                    Ver Detalle
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">📊</div>
+        <h3>No hay datos para generar reportes</h3>
+        <p>Agrega alumnos y sus calificaciones para ver los reportes de probabilidad</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Sistema Experto UPQ{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <h1 class="page-title">📊 Panel de Control</h1>
+    
+    <div class="stats-grid">
+        <div class="stat-card stat-primary">
+            <div class="stat-icon">👥</div>
+            <div class="stat-content">
+                <h3>{{ total_alumnos }}</h3>
+                <p>Total Alumnos</p>
+            </div>
+        </div>
+        
+        <div class="stat-card stat-danger">
+            <div class="stat-icon">⚠️</div>
+            <div class="stat-content">
+                <h3>{{ alumnos_riesgo_alto }}</h3>
+                <p>Riesgo Alto</p>
+            </div>
+        </div>
+        
+        <div class="stat-card stat-success">
+            <div class="stat-icon">✅</div>
+            <div class="stat-content">
+                <h3>{{ alumnos_riesgo_bajo }}</h3>
+                <p>Buen Rendimiento</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="quick-actions">
+        <h2>Acciones Rápidas</h2>
+        <div class="action-buttons">
+            <a href="{{ url_for('crear_alumno') }}" class="btn btn-primary">
+                ➕ Nuevo Alumno
+            </a>
+            <a href="{{ url_for('listar_alumnos') }}" class="btn btn-secondary">
+                👥 Ver Alumnos
+            </a>
+            <a href="{{ url_for('reporte_probabilidad') }}" class="btn btn-info">
+                📈 Ver Reportes
+            </a>
+        </div>
+    </div>
+
+    {% if estadisticas_alumnos %}
+    <div class="recent-section">
+        <h2>Resumen de Probabilidades</h2>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Alumno</th>
+                        <th>Materias</th>
+                        <th>Aprobadas</th>
+                        <th>Probabilidad</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in estadisticas_alumnos %}
+                    <tr>
+                        <td>
+                            <a href="{{ url_for('ver_alumno', id_alumno=item.alumno.id) }}">
+                                {{ item.alumno.nombre }}
+                            </a>
+                        </td>
+                        <td>{{ item.analisis.total_materias }}</td>
+                        <td>{{ item.analisis.materias_aprobadas }}</td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill bg-{{ item.analisis.color }}" 
+                                     style="width: {{ item.analisis.porcentaje_aprobar }}%">
+                                </div>
+                                <span class="progress-text">{{ item.analisis.porcentaje_aprobar }}%</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge badge-{{ item.analisis.color }}">
+                                {{ item.analisis.nivel_riesgo }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
